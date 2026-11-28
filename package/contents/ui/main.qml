@@ -128,7 +128,13 @@ print(JSON.stringify(res));
             "signature": "(s)"
         });
         pendingReply = reply;
-        reply.finished.connect(() => {
+        const handler = () => {
+            // Disconnect first: a connected closure that references the reply keeps
+            // both alive forever, which leaked memory inside plasmashell.
+            reply.finished.disconnect(handler);
+            if (pendingReply === reply) {
+                pendingReply = null;
+            }
             let res = null;
             if (reply.isError) {
                 console.warn("Tray Drawer: evaluateScript failed:", reply.error.message);
@@ -146,7 +152,8 @@ print(JSON.stringify(res));
                 syncLeader = res.leader !== false;
             }
             onDone(res);
-        });
+        };
+        reply.finished.connect(handler);
     }
 
     // ---- state machine ---------------------------------------------------------------
@@ -244,7 +251,11 @@ print(JSON.stringify(res));
             "arguments": [new DBus.string(iface), new DBus.string(prop)],
             "signature": "(ss)"
         });
-        reply.finished.connect(() => onDone(reply.isError ? undefined : reply.value));
+        const handler = () => {
+            reply.finished.disconnect(handler);
+            onDone(reply.isError ? undefined : reply.value);
+        };
+        reply.finished.connect(handler);
         return reply;
     }
 
@@ -325,7 +336,7 @@ print(JSON.stringify(res));
 
     Timer {
         id: attentionTimer
-        interval: 2000
+        interval: 10000
         repeat: true
         running: Plasmoid.configuration.showOnAttention
         onTriggered: root.pollAttention()
@@ -340,13 +351,13 @@ print(JSON.stringify(res));
         }
     }
 
-    // Picks up changes made in either tray's settings and copies them to the other trays.
-    // Every evaluateScript call spins up a script engine inside plasmashell, so keep this
-    // rare; opening the drawer also syncs.
+    // Opening the drawer syncs the trays' shown/hidden lists. Every evaluateScript call
+    // spins up a script engine inside plasmashell, so there is no periodic sync, except a
+    // slow one that keeps allHidden fresh while attention polling is on.
     Timer {
-        interval: 30000
+        interval: 300000
         repeat: true
-        running: root.syncLeader
+        running: root.syncLeader && Plasmoid.configuration.showOnAttention
         onTriggered: {
             if (!root.busy && !root.toReveal.length && !root.idleQueue.length) {
                 root.runScript("query", [], () => root.pump());

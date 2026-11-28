@@ -18,13 +18,14 @@ tray keeps handling icons, menus and popups, including built-in ones like clipbo
 - Place it just left of the System Tray in the same panel.
 - Pick what goes in the drawer with System Tray Settings → Entries → "Always hidden".
 - Settings: auto-hide delay (default 15 s, 0 = never), per-icon slide delay (default 45 ms,
-  0 = all at once), open on hover, show icons that need attention.
+  0 = all at once), open on hover, show icons that need attention (off by default).
 - Every panel with a Tray Drawer shares one Always shown / Always hidden list. Change it in
-  any tray's settings and the others follow within about 30 s (or right away when you open
-  the drawer). The shared state is kept in
+  any tray's settings and the others follow the next time you open the drawer (or within
+  5 min while attention icons are on). The shared state is kept in
   the tray's own config (`trayDrawerSyncHidden`, `trayDrawerSyncShown`, `trayDrawerSynced`).
 - A hidden app whose tray icon reports `NeedsAttention` (StatusNotifierItem status, polled
-  every 2 s) is shown until the status clears, even when the drawer is closed.
+  every 10 s) is shown until the status clears, even when the drawer is closed. This setting
+  is off by default.
 - Icons out of the drawer are tracked in the tray's config (`trayDrawerTemp`) and hidden
   again when the widget starts, in case plasmashell exited while the drawer was open.
 - No divider between shown and revealed icons: the System Tray sorts its icons by category

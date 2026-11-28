@@ -7,6 +7,6 @@
     <entry name="autoCollapseSeconds" type="Int"><default>15</default></entry>
     <entry name="staggerMs" type="Int"><default>45</default></entry>
     <entry name="expandOnHover" type="Bool"><default>false</default></entry>
-    <entry name="showOnAttention" type="Bool"><default>true</default></entry>
+    <entry name="showOnAttention" type="Bool"><default>false</default></entry>
   </group>
 </kcfg>
